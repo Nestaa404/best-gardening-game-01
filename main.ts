@@ -1,9 +1,10 @@
-// MEKAR — A Season in the Garden, handed in for make.fun's gardening-game
-// competition (Node 22, standard library only). The game is this directory's
-// game/ folder: plain static files a desktop browser loads offline. This
-// program copies game/ and screenshots/ beside it to /output and writes
-// /output/dossier.json, the summary the judge reads, with the vendored
-// make.fun library.
+// MEKAR Greenhouse Season — Plant, Water, Harvest Combos, Orders, Weather,
+// Pests, Upgrades & Festivals. Handed in for make.fun's gardening-game
+// competition (Node 22, standard library only). The game is this
+// directory's game/ folder: plain static files a desktop browser loads
+// offline. This program copies game/ and screenshots/ beside it to
+// /output and writes /output/dossier.json, the summary the judge reads,
+// with the vendored make.fun library.
 //
 // Serve it locally with `node serve.ts`, then open http://localhost:8080.
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
@@ -24,8 +25,9 @@ if (existsSync(join(here, 'screenshots'))) {
   cpSync(join(here, 'screenshots'), join(out, 'screenshots'), { recursive: true });
 }
 
-// The scorer's own caps: at most 4 screenshots of 256 KiB, at most 993 entries
-// and 48 MiB under game/, paths at most 1,000 bytes, and 160 KiB of dossier text.
+// The scorer's own caps: at most 4 screenshots of 256 KiB, at most 993
+// entries and 48 MiB under game/, paths at most 1,000 bytes, and 160 KiB
+// of dossier text.
 const caps: DossierCaps = {
   text_max_bytes: 163840,
   screenshots: { max: 4, max_bytes: 262144 },

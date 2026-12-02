@@ -1,6 +1,7 @@
-// A tiny static server for game/ (Node 22, standard library only), so MEKAR
-// can be played locally without a build step: `node serve.ts` serves game/
-// on http://localhost:8080. A development convenience, not a web server.
+// A tiny static server for game/ (Node 22, standard library only), so
+// MEKAR Greenhouse Season can be played locally without a build step:
+// `node serve.ts` serves game/ on http://localhost:8080. A development
+// convenience, not a web server.
 import { createReadStream, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, normalize, resolve, sep } from 'node:path';
@@ -57,5 +58,5 @@ createServer((request, response) => {
   });
   createReadStream(file).pipe(response);
 }).listen(port, '127.0.0.1', () => {
-  console.log(`MEKAR is on http://localhost:${port}`);
+  console.log(`MEKAR Greenhouse Season is on http://localhost:${port}`);
 });

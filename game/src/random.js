@@ -1,5 +1,6 @@
-// A tiny seeded random source (mulberry32) so ?seed=N and the screenshot scenes
-// always grow the same garden. The world only ever rolls through this.
+// Seeded randomness (mulberry32). Every roll in the garden flows through
+// one of these, so ?seed=N always grows the same season and the staged
+// screenshot scenes are identical on every machine.
 
 export function createRandom(seed) {
   let state = (seed >>> 0) || 1;

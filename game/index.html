@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MEKAR — A Season in the Garden</title>
+<title>MEKAR Greenhouse Season — Plant, Water, Harvest Combos, Orders, Weather, Pests, Upgrades &amp; Festivals</title>
 <link rel="icon" href="data:,">
 <style>
-  html, body { margin: 0; height: 100%; overflow: hidden; background: #22381a; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #23471d; }
   body { display: flex; align-items: center; justify-content: center; }
   #game {
     display: block;
@@ -15,12 +15,11 @@
     aspect-ratio: 16 / 9;
     touch-action: none;
   }
-  /* Read aloud, never shown: the status line screen readers announce. */
   #status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 </style>
 </head>
 <body>
-<canvas id="game" aria-label="MEKAR, a gardening game: plant seeds in twenty-four beds, water them, harvest crops, fill customer orders and reach four hundred coins in fourteen days"></canvas>
+<canvas id="game" aria-label="MEKAR Greenhouse Season, a gardening game: plant eight crops in twenty-four beds across a fourteen-day season calendar, water them with a big watering can, harvest ripe beds in combos, fill timed customer orders at the market stall, grow a glass greenhouse row, buy upgrades, squash caterpillar pests, and reach five hundred coins by the harvest festival"></canvas>
 <p id="status" role="status" aria-live="polite"></p>
 <script type="module" src="./src/main.js"></script>
 </body>

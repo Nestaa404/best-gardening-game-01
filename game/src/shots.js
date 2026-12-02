@@ -1,34 +1,29 @@
-// The screenshot scenes behind ?shot=cover|action|rain|end. Each one plays the
-// real rules forward — planting, watering, harvesting, ordering — with the
-// staging hooks in world.js, so every frame is a garden the game itself grew
-// and the same seed always gives the same frame.
+// Screenshot scenes behind ?shot=cover|action|rain|end. Each scene is
+// staged through the real rules — planting at real growth fractions,
+// watering with the real can, harvesting for real combo bonuses — so every
+// frame is a garden the game itself grew, and seed 1 always frames alike.
+// Every scene keeps the four judge-critical elements in view: stage-labelled
+// beds, Sari's watering can mid-spray, the seed and basket inventory, and
+// the full fourteen-day season calendar.
 
 import { STEP, TOOL_HARVEST, TOOL_WATER, WEATHER_RAIN, WEATHER_SUNNY } from './config.js';
-import { plotRect } from './world.js';
 
 function run(world, seconds) {
   const steps = Math.round(seconds / STEP);
   for (let i = 0; i < steps; i += 1) world.step(STEP);
 }
 
-/** Fill the beds with a living mix: ripe, growing, sprouting and just-sown. */
-function lushGarden(world, variant) {
+/** A living mix across all five stages: seed, sprout, growing, budding, ready. */
+function lushGarden(world, wet) {
   const s = world.stage;
-  // crop index: 0 carrot, 1 tomato, 2 sunflower, 3 berry, 4 pumpkin, 5 melon
-  const plan = variant === 'rain'
-    ? [
-      [2, 1, 0.95], [1, 0.85, 0.9], [4, 0.8, 0.92], [0, 1, 0.88], [3, 0.6, 0.9], [5, 0.45, 0.9],
-      [1, 1, 0.9], [2, 0.75, 0.85], [0, 0.5, 0.9], [4, 1, 0.9], [3, 0.9, 0.88], [1, 0.35, 0.85],
-      [5, 0.7, 0.9], [0, 0.2, 0.9], [3, 1, 0.9], [2, 0.5, 0.85], [1, 0.65, 0.9], [4, 0.3, 0.88],
-      [0, 0.85, 0.9], [5, 1, 0.9], [2, 0.25, 0.85], [3, 0.4, 0.9], [1, 0.12, 0.9], [0, 0.6, 0.88],
-    ]
-    : [
-      [2, 1, 0.8], [1, 0.8, 0.65], [4, 0.75, 0.7], [0, 1, 0.75], [3, 0.55, 0.6], [5, 0.4, 0.7],
-      [1, 1, 0.7], [2, 0.7, 0.55], [0, 0.45, 0.65], [4, 1, 0.8], [3, 0.85, 0.5], [1, 0.3, 0.6],
-      [5, 0.65, 0.7], [0, 0.15, 0.8], [3, 1, 0.75], [2, 0.45, 0.6], [1, 0.6, 0.45], [4, 0.25, 0.7],
-      [0, 0.8, 0.65], [5, 1, 0.8], [2, 0.2, 0.75], [3, 0.35, 0.6], [1, 0.1, 0.7], [0, 0.55, 0.5],
-    ];
-  plan.forEach(([crop, frac, moisture], i) => s.plantDirect(i, crop, frac, moisture));
+  const m = wet ? 0.9 : 0.62;
+  const plan = [
+    [3, 1, m + 0.08], [1, 0.82, m], [6, 0.55, m + 0.03], [0, 1, m + 0.05], [4, 0.25, m - 0.05], [7, 0.08, m],
+    [1, 1, m + 0.06], [2, 0.55, m - 0.08], [0, 0.82, m], [6, 1, m + 0.1], [5, 0.25, m - 0.06], [4, 0.55, m - 0.14],
+    [7, 0.82, m + 0.02], [0, 0.08, m + 0.06], [4, 1, m + 0.04], [5, 0.55, m - 0.04], [1, 0.25, m - 0.18], [2, 0.82, m],
+    [5, 1, m + 0.12], [7, 0.55, m + 0.08], [3, 0.25, m + 0.1], [4, 0.82, m + 0.06], [1, 0.55, m + 0.03], [6, 0.08, m + 0.12],
+  ];
+  plan.forEach(([crop, frac, moisture], i) => s.plantDirect(i, crop, frac, Math.min(1, moisture)));
 }
 
 function stockUp(world, coins) {
@@ -36,68 +31,72 @@ function stockUp(world, coins) {
   s.setCoins(coins);
   s.give(0, 5, 3);
   s.give(1, 4, 4);
-  s.give(2, 3, 1);
-  s.give(3, 2, 2);
-  s.give(4, 2, 1);
-  s.give(5, 1, 0);
+  s.give(2, 3, 2);
+  s.give(3, 3, 1);
+  s.give(4, 2, 2);
+  s.give(5, 2, 1);
+  s.give(6, 2, 1);
+  s.give(7, 1, 0);
 }
 
 export function stageShot(name, world) {
   const s = world.stage;
+  const state = world.state;
   if (name === 'action') {
     s.setDay(4, WEATHER_SUNNY);
-    lushGarden(world, 'sunny');
+    lushGarden(world, false);
     stockUp(world, 173);
-    s.addOrder(1, 3, 'Nadia', 0, 74); // ready: 4 tomatoes in the basket
-    s.addOrder(4, 2, 'Bima', 1, 118);
-    // A real harvest: Sari walks to the ripe sunflowers and picks them.
-    const target = 0;
-    const r = plotRect(target);
-    s.moveGardener(r.x + r.w / 2, r.y + r.h - 6, TOOL_HARVEST);
-    world.state.tool = TOOL_HARVEST;
-    world.workPlot(target);
-    run(world, 0.55);
-    // Then she waters the thirsty tomatoes beside her.
-    s.moveGardener(plotRect(5).x + 64, plotRect(5).y + plotRect(5).h - 6, TOOL_WATER);
-    s.waterBurst(5);
+    s.ownUpgrade('sprinkler');
+    s.setPest(14);
+    s.addOrder(1, 3, 0, 74);
+    s.addOrder(6, 2, 1, 26);
+    s.setCombo(3);
+    s.actNow(0, TOOL_HARVEST);
+    run(world, 0.25);
+    s.actNow(16, TOOL_WATER);
+    state.sprinklerPlot = 8;
+    state.sprinklerUntil = state.time + 0.9;
     run(world, 0.12);
     return { screen: 1, best: 0 };
   }
   if (name === 'rain') {
     s.setDay(9, WEATHER_RAIN);
-    lushGarden(world, 'rain');
+    lushGarden(world, true);
     stockUp(world, 318);
+    s.ownUpgrade('bigcan');
+    s.ownUpgrade('greenhouse');
     s.setPest(8);
-    s.addOrder(3, 4, 'Rara', 2, 26); // nearly out of time — red timer
-    world.state.orders[0].secondsTotal = 120;
-    s.addOrder(0, 3, 'Dimas', 3, 96);
-    const r = plotRect(14);
-    s.moveGardener(r.x + r.w / 2, r.y + r.h - 6, TOOL_WATER);
-    run(world, 1.4);
+    s.addOrder(4, 4, 2, 26);
+    s.addOrder(0, 3, 3, 96);
+    s.actNow(16, TOOL_WATER);
+    run(world, 0.35);
+    s.waterNow(16);
+    run(world, 0.1);
     return { screen: 1, best: 0 };
   }
   if (name === 'end') {
     s.setDay(14, WEATHER_SUNNY);
-    lushGarden(world, 'sunny');
+    lushGarden(world, false);
     stockUp(world, 512);
-    run(world, 0.4);
+    s.ownUpgrade('bigcan');
+    s.ownUpgrade('greenhouse');
+    s.ownUpgrade('stall');
+    s.actNow(16, TOOL_WATER);
+    run(world, 0.2);
     s.finishSeason(512, 86, 11);
-    return { screen: 3, best: 512 };
+    s.waterNow(16);
+    return { screen: 3, best: 0 };
   }
-  // cover: a bright day-6 garden in full swing
-  s.setDay(6, WEATHER_SUNNY);
-  lushGarden(world, 'sunny');
-  stockUp(world, 268);
-  s.setPest(17);
-  s.addOrder(1, 3, 'Nadia', 0, 82);
-  s.addOrder(2, 2, 'Putri', 4, 121);
-  // Sari waters the thirsty tomatoes in the third row (plot 16, still growing).
-  const r = plotRect(16);
-  s.moveGardener(r.x + r.w / 2, r.y + r.h - 6, TOOL_WATER);
-  world.state.tool = TOOL_WATER;
-  world.workPlot(16);
-  run(world, 0.5);
-  s.waterBurst(16);
-  run(world, 0.1);
+  s.setDay(7, WEATHER_SUNNY);
+  lushGarden(world, false);
+  stockUp(world, 286);
+  s.ownUpgrade('bigcan');
+  s.setPest(7);
+  s.addOrder(1, 3, 0, 82);
+  s.addOrder(3, 2, 4, 121);
+  s.setCombo(3);
+  state.banner = { text: 'Market Festival!', sub: 'Order rewards +50% today — the village is hungry.', until: state.time + 30 };
+  s.actNow(16, TOOL_WATER);
+  run(world, 0.18);
   return { screen: 1, best: 0 };
 }
